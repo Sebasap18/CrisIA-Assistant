@@ -12,6 +12,8 @@ Principio de Segregación de Interfaces (ISP):
 """
 from typing import Protocol, runtime_checkable
 
+from app.domain.classification import ClassificationRequest
+
 
 @runtime_checkable
 class IMemoryRepository(Protocol):
@@ -74,16 +76,25 @@ class IClassifierService(Protocol):
     Contrato para el agente clasificador de intenciones.
     """
 
-    async def classify(
-        self, 
-        text: str, 
-        model: str, 
-        prompt_template: str, 
-        valid_categories: set[str], 
-        fallback_category: str
-    ) -> str:
+    async def classify(self, request: ClassificationRequest, model: str) -> str:
         """
         Clasifica el texto del usuario en una categoría basándose en la configuración dinámica.
+        Siempre retorna una de request.valid_categories o request.fallback_category.
+        """
+        ...
+
+
+@runtime_checkable
+class IQueryRewriter(Protocol):
+    """
+    Contrato para el servicio que convierte una pregunta de seguimiento
+    ("¿y si sigue sin funcionar?") en una pregunta que se entiende sola.
+    """
+
+    async def rewrite(self, question: str, history: list[dict], model: str) -> str:
+        """
+        Retorna la pregunta reescrita usando el historial de la sesión.
+        Si no hay historial o la reescritura falla, retorna la pregunta original.
         """
         ...
 

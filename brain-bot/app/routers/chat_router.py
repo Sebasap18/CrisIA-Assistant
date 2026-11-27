@@ -17,10 +17,11 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.domain.schemas import ChatRequest, ChatResponse
 from app.repositories.client_repository import ClientRepository
-from app.services.chat_service import ChatService
+from app.services.chat_service import ChatDependencies, ChatService
 from app.services.classifier_service import OllamaClassifierService
 from app.services.llm_service import OllamaLLMService
 from app.services.memory_service import get_memory_repository
+from app.services.query_rewriter_service import OllamaQueryRewriter
 from app.services.rag_service import ChromaRAGService
 from app.core.logging import get_logger
 
@@ -35,10 +36,13 @@ def _build_chat_service(client, db: Session) -> ChatService:
     La memoria se selecciona dinámicamente según la configuración del cliente.
     """
     return ChatService(
-        llm=OllamaLLMService(),
-        rag=ChromaRAGService(),
-        classifier=OllamaClassifierService(),
-        memory=get_memory_repository(client=client, db=db),
+        ChatDependencies(
+            llm=OllamaLLMService(),
+            rag=ChromaRAGService(),
+            classifier=OllamaClassifierService(),
+            rewriter=OllamaQueryRewriter(),
+            memory=get_memory_repository(client=client, db=db),
+        )
     )
 
 

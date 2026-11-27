@@ -28,6 +28,12 @@ class OllamaLLMService:
         """
         self._base_url = settings.OLLAMA_BASE_URL
         self._timeout = settings.OLLAMA_TIMEOUT
+        # Opciones explícitas: prevalecen sobre los PARAMETER del Modelfile
+        self._generation_options = {
+            "temperature": settings.OLLAMA_TEMPERATURE,
+            "num_ctx": settings.OLLAMA_NUM_CTX,
+            "repeat_penalty": settings.OLLAMA_REPEAT_PENALTY,
+        }
 
 
     async def generate(self, messages: list[dict], model: str) -> str:
@@ -47,6 +53,7 @@ class OllamaLLMService:
             "messages": messages,
             "stream": False,
             "keep_alive": -1,
+            "options": self._generation_options,
         }
 
         logger.debug("Enviando %d mensajes al modelo '%s'", len(messages), model)

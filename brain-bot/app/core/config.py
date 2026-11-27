@@ -34,9 +34,31 @@ class Settings(BaseSettings):
     OLLAMA_CLASSIFIER_TIMEOUT: float = 10.0
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
 
+    # --- Parámetros de generación enviados en cada petición a Ollama ---
+    # Se envían explícitamente para no depender de los PARAMETER del Modelfile.
+    # num_ctx debe ser igual en el clasificador y en el generador: si cambia entre
+    # peticiones, Ollama recarga el modelo en memoria.
+    OLLAMA_TEMPERATURE: float = 0.0
+    OLLAMA_NUM_CTX: int = 8192
+    # 1.0 = sin penalización. Valores mayores hacen que el modelo parafrasee
+    # nombres de botones, rutas o cifras del contexto en lugar de copiarlos.
+    OLLAMA_REPEAT_PENALTY: float = 1.0
+
     # --- ChromaDB (vectorstore RAG) ---
     CHROMA_PATH: str = "./chroma_db"
-    RAG_TOP_K: int = 3
+    # Colección del índice v2 (fragmentos por entrada, similitud coseno). La colección
+    # anterior ("langchain") queda intacta en el mismo ChromaDB como respaldo.
+    RAG_COLLECTION_NAME: str = "crisia_docs"
+    RAG_TOP_K: int = 5
+    # Similitud coseno mínima (0 a 1) para aceptar un fragmento como contexto.
+    # Recalibrar con un juego de preguntas cada vez que cambie el modelo de
+    # embeddings o la forma de fragmentar los documentos.
+    RAG_MIN_SIMILARITY: float = 0.55
+    # Puntos de similitud que se suman a los fragmentos del departamento detectado
+    # (o generales) al ordenar. Es una preferencia, no un filtro. Con los documentos
+    # actuales no mejoró la recuperación (41/41 con y sin bono) y empeoró cuando el
+    # clasificador se equivocaba (39/41), por eso queda en 0 (desactivado).
+    RAG_DEPARTMENT_BONUS: float = 0.0
 
     # --- Historial de chat (cantidad de turnos a recuperar) ---
     HISTORY_MAX_TURNS: int = 6

@@ -1,0 +1,12 @@
+# Credenciales y secretos: nunca se suben al repositorio
+/db_credencials.txt
+brain-bot/context/apikey.txt
+.env
+.env.*
+!.env.example
+
+# Dependencias y artefactos generados
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
