@@ -1,0 +1,10 @@
+INFO     __main__ — Configuración: colección='crisia_docs', umbral=0.55, top_k=5
+INFO     __main__ — Aciertos: 35/41 (mínimo 33)
+INFO     __main__ — Preguntas ajenas con contexto: 0/19 (máximo 1)
+WARNING  __main__ — ✗ [accesspark_001] ¿Qué hago si el cajero no lee el código QR? | esperaba «a menos de 6 cm» | 0.692 'Soporte Técnico AccessPark para Primeros Auxilios en Cajeros 2030QR/TJ' ; 0.658 'Portafolio de Cajeros Automáticos y Puntos de P
+WARNING  __main__ — ✗ [accesspark_001] ¿Tienen vacantes de trabajo? | esperaba «Único Canal de Postulación» | 0.631 'Talento Humano y Empleo en Recursos Humanos de AccessPark:\nÚnico Canal' ; 0.598 'Talento Humano y Empleo en Recursos Humanos de Acce
+WARNING  __main__ — ✗ [accesspark_001] ¿Puedo enviar mi hoja de vida por el chat? | esperaba «no recibe hojas de vida» | 0.631 'Talento Humano y Empleo en Recursos Humanos de AccessPark:\nRequisitos ' ; 0.628 'Talento Humano y Empleo en Recursos Humanos
+WARNING  __main__ — ✗ [accesspark_001] ¿Qué datos necesito para pedir una cotización? | esperaba «número de carriles» | 0.652 'Atención al Usuario y Protocolo de PQR de AccessPark:\nDatos requeridos' ; 0.642 'Proceso de Cotización y Ventas de Acces
+WARNING  __main__ — ✗ [accesspark_002] ¿Cómo renuevo una mensualidad? | esperaba «Pago abonado» | 0.700 'Gestión de Abonados y Mensualidades en Caja Web:\nPara renovar una mens' ; 0.646 'Gestión de Abonados y Mensualidades en Caja Web:\nExisten 4 tip
+WARNING  __main__ — ✗ [accesspark_002] ¿Cómo veo la ocupación del parqueadero? | esperaba «Reporte Ocupación» | 0.660 'Reportes de Estadísticas y Movimientos en Gaston Web:\nEl reporte "Repo' ; 0.651 'Cobro de Rotación y Aplicación de Descuentos e
+INFO     __main__ — RESULTADO: APROBADO

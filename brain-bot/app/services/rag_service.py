@@ -23,7 +23,7 @@ from app.core.logging import get_logger
 from app.core.vectorstore import create_vectorstore
 from app.domain.classification import GENERAL_DEPARTMENT
 from app.domain.interfaces import IRAGService
-from app.services.lexical_overlap import shares_word_stems
+from app.services.lexical_overlap import is_related_to_query
 
 logger = get_logger(__name__)
 
@@ -102,19 +102,19 @@ class ChromaRAGService:
             self._min_similarity,
         )
         top_documents = [fragment.document for fragment in ranked[: self._top_k]]
-        return self._discard_if_unrelated(query, top_documents)
+        return self._keep_related_fragments(query, top_documents)
 
     @staticmethod
-    def _discard_if_unrelated(query: str, documents: list[Document]) -> list[Document]:
+    def _keep_related_fragments(query: str, documents: list[Document]) -> list[Document]:
         """
-        Segunda señal además de los embeddings: si la pregunta no comparte ninguna
-        palabra de contenido con los fragmentos, el parecido fue casual y se descartan.
+        Segunda señal además de los embeddings, aplicada a cada fragmento: se conservan los
+        que comparten vocabulario con la pregunta. Si no la comparten, el parecido fue casual.
         """
-        if shares_word_stems(query, (document.page_content for document in documents)):
-            return documents
-
-        logger.info("RAG: la pregunta no comparte vocabulario con los fragmentos; se descartan")
-        return []
+        related = [document for document in documents if is_related_to_query(query, document.page_content)]
+        discarded = len(documents) - len(related)
+        if discarded:
+            logger.info("RAG: %d fragmentos sin vocabulario en común con la pregunta; se descartan", discarded)
+        return related
 
     def _score_fragment(
         self, document: Document, distance: float, department: str

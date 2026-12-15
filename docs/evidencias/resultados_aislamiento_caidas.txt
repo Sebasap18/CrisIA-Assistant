@@ -1,0 +1,23 @@
+PASS  historial aislado por cliente en PostgreSQL  otro cliente=0 mensajes, dueño=2 mensajes
+PASS  cliente accesspark_001 no recibe fragmentos de accesspark_002  contexto recibido=0 caracteres
+PASS  H-15: tema de otro cliente no recibe ningún contexto (verificación de vocabulario por fragmento)  contexto recibido=0 caracteres
+PASS  accesspark_002 sí recibe sus propios fragmentos (control)  
+PASS  clave de Redis con formato chat:{cliente}:{sesión}  
+PASS  TTL de 3 600 s al guardar  ttl=3600
+PASS  historial recortado a HISTORY_MAX_TURNS  mensajes guardados=6 (límite 6)
+PASS  se conservan los mensajes más recientes  
+PASS  el historial no se comparte entre clientes  
+PASS  Redis caído: el repositorio no lanza excepción  load y save capturan el error y lo registran en el log
+PASS  generador caído: responde 200 con mensaje de servicio no disponible  status=200 tiempo=6.2s
+OBS   generador caído: el mensaje de error se guarda en el historial (H-17): True
+PASS  Ollama caído: responde 200 y deriva al área  status=200 tiempo=4.7s
+PASS  búsqueda en ChromaDB caída: responde 200 y deriva al área  status=200 tiempo=1.5s
+PASS  H-16: pregunta sin contexto deriva al área sin llamar al generador  status=200 tiempo=3.5s llamadas al generador=0
+PASS  H-16: la derivación se guarda en el historial (2 filas)  
+OBS   ChromaDB no inicializa: código HTTP: 500 (cuerpo: 'Internal Server Error')
+OBS   ChromaDB no inicializa: se guarda algo en el historial: 0
+OBS   base de datos caída al validar el cliente: código HTTP: 500 (cuerpo: 'Internal Server Error')
+PASS  error interno en el flujo: responde 200 con mensaje genérico  status=200
+PASS  error interno en el flujo: no guarda la interacción  
+limpieza: filas de prueba borradas
+RESUMEN: 17 de 17 pruebas pasaron

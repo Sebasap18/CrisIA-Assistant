@@ -9,7 +9,7 @@ Su principio central: si la respuesta no está en los documentos, el asistente n
 ## Bondades
 
 - **Respuestas fundamentadas (RAG).** El sistema busca los fragmentos de tus documentos más relevantes para cada pregunta y solo le entrega al modelo esos fragmentos, dentro de un bloque delimitado y con la instrucción de no usar conocimiento externo.
-- **Escalamiento en lugar de invención.** Cuando el modelo indica que el contexto no contiene la respuesta, el usuario recibe un mensaje fijo con el canal de contacto que configures.
+- **Escalamiento cuando falta información.** Cuando no hay contexto relevante, o el modelo indica que el contexto no contiene la respuesta, el usuario recibe un mensaje fijo con el canal de contacto que configures. No es una garantía: si el contexto recuperado es irrelevante, el modelo puede responder de memoria (ver [Estado actual y limitaciones](#estado-actual-y-limitaciones)).
 - **Modelos locales.** La generación, la clasificación y los embeddings corren con [Ollama](https://ollama.com). Las conversaciones no salen de tu infraestructura mientras no conectes servicios externos.
 - **Multicliente.** Un solo despliegue atiende varios clientes, áreas o productos. Cada uno tiene sus documentos, su prompt de sistema, su modelo, sus categorías de clasificación y su memoria, aislados por `client_id`.
 - **Memoria configurable por cliente.** El historial se guarda en Redis (efímero, expira a la hora) o en PostgreSQL (persistente), según lo que necesite cada cliente.
@@ -52,7 +52,8 @@ Widget <accesspark-bot> ──POST /api/chat──▶ API FastAPI ──▶ Chat
   2  Historial      ◀──▶ Redis o PostgreSQL, según el cliente
   3  Reescritura    ◀──▶ Ollama (solo preguntas de seguimiento)
   4  Clasificación  ◀──▶ Ollama (salida restringida a las categorías del cliente)
-  5  Recuperación   ◀──▶ ChromaDB + embeddings de Ollama (umbral de similitud)
+  5  Recuperación   ◀──▶ ChromaDB + embeddings de Ollama (umbral y vocabulario por fragmento)
+                         └─ sin contexto o búsqueda caída: mensaje de derivación (sin modelo)
   6  Generación     ◀──▶ Ollama  ──▶ si responde NO_INFO: mensaje de derivación
   7  Guardar        ──▶ Redis o PostgreSQL
 ```
@@ -63,10 +64,11 @@ Widget <accesspark-bot> ──POST /api/chat──▶ API FastAPI ──▶ Chat
 2. Se cargan los últimos mensajes de la sesión.
 3. Si es una pregunta corta de seguimiento, se reescribe usando el historial. La reescritura se descarta si pierde las palabras del usuario.
 4. Se clasifica la pregunta en una de las categorías del cliente. Si el clasificador falla, se usa la categoría de respaldo.
-5. Se buscan los fragmentos más similares entre los documentos del cliente. Solo se conservan los que superan el umbral de similitud y comparten vocabulario con la pregunta.
-6. Se arma el mensaje: el prompt de sistema del cliente, el historial y la pregunta con el contexto dentro de `<contexto>`, seguida de las reglas de respuesta.
-7. El modelo responde con temperatura 0. Si responde `NO_INFO`, el código lo sustituye por el mensaje de derivación.
-8. Se guarda la pregunta original del usuario y la respuesta final.
+5. Se buscan los fragmentos más similares entre los documentos del cliente. Solo se conservan los que superan el umbral de similitud y, uno por uno, comparten al menos dos raíces de palabras con la pregunta.
+6. Si no queda ningún fragmento (o la búsqueda falló), se responde con el mensaje de derivación sin llamar al modelo y se salta al paso 9.
+7. Se arma el mensaje: el prompt de sistema del cliente, el historial y la pregunta con el contexto dentro de `<contexto>`, seguida de las reglas de respuesta.
+8. El modelo responde con temperatura 0. Si responde `NO_INFO`, el código lo sustituye por el mensaje de derivación.
+9. Se guarda la pregunta original del usuario y la respuesta final.
 
 ### Componentes
 
@@ -86,7 +88,7 @@ Widget <accesspark-bot> ──POST /api/chat──▶ API FastAPI ──▶ Chat
 
 - **Interfaces.** Cada servicio implementa un protocolo (`app/domain/interfaces.py`). Cambiar de proveedor de modelos o de vectores significa escribir una clase nueva que cumpla el protocolo, sin tocar el orquestador.
 - **Configuración por entorno.** Todas las variables se leen con `pydantic-settings` desde `.env` (ver [Configuración](#configuración)).
-- **Contención de alucinaciones por diseño.** El modelo recibe solo el contexto recuperado, el umbral evita contexto irrelevante, y el código, no el modelo, decide la derivación.
+- **Contención de alucinaciones.** El modelo recibe solo el contexto recuperado y una regla de respuesta. Esto reduce las respuestas inventadas, pero no las elimina: la verificación del contexto tiene fallos conocidos (ver limitaciones).
 
 ---
 
@@ -143,7 +145,17 @@ Incrusta el asistente en una página:
 <accesspark-bot client-id="cliente_demo" theme-color="#08254E" bot-name="Asistente"></accesspark-bot>
 ```
 
-Atributos disponibles: `client-id`, `theme-color`, `font-family`, `icon-src` y `bot-name`. La etiqueta `accesspark-bot` se define en `widget/src/chat/crisIA-bot.ts`; si quieres otro nombre, cámbialo ahí.
+Atributos disponibles: `client-id`, `theme-color`, `font-family`, `icon-src` y `bot-name`. La etiqueta `accesspark-bot` se define en `widget/src/chat/crisIA-bot.ts`; si quieres otro nombre, cámbialo ahí. Las tres opciones del menú inicial (ventas, talento humano y soporte) están escritas en ese mismo archivo, no se configuran por cliente.
+
+**Incrustarlo en otra aplicación (ejemplo: Vue 2 con Vue CLI).** El widget se probó como una copia en JavaScript dentro de un front de Vue 2.6. Lo que hizo falta:
+
+- Instalar `lit` y `raw-loader`.
+- En `vue.config.js`, transpilar Lit con `transpileDependencies: ['lit', 'lit-html', 'lit-element', '@lit/reactive-element']` y agregar una regla de `file-loader` para los `.ico`.
+- Importar el archivo una vez (por ejemplo desde el diseño principal) y poner `<accesspark-bot client-id="...">` en la plantilla. Los estilos se cargan con `!!raw-loader!`.
+- Con Node 17 o superior y webpack 4, compilar con `NODE_OPTIONS=--openssl-legacy-provider`.
+- Revisar que el `.gitignore` de la aplicación no ignore la carpeta del logo: una regla como `/**/static/` deja el logo fuera del repositorio y la compilación falla en una copia limpia.
+
+Cada copia del widget lleva su propia URL y sus propias opciones de menú, así que un cambio en una no llega a la otra.
 
 ---
 
@@ -265,10 +277,15 @@ CrisIA-Assistant/
 
 - **La API no tiene autenticación** y acepta peticiones de cualquier origen (CORS abierto). No la expongas a internet sin protegerla.
 - **Las credenciales no deben ir en los documentos de contexto.** El asistente las puede entregar tal cual si las encuentra.
-- **No hay pruebas unitarias ni de integración.** La única prueba automatizada es la evaluación de la recuperación.
+- **No hay una suite de pruebas.** La evaluación de la recuperación tiene su script. Las pruebas de la API, del aislamiento y de las caídas están como scripts en `docs/evidencias/`, sin un ejecutor común.
+- **La verificación de vocabulario prioriza no entregar contexto ajeno sobre cubrir todas las preguntas.** Cada fragmento debe compartir dos raíces de palabras con la pregunta. En el juego de evaluación, 35 de 41 preguntas del dominio reciben su fragmento y ninguna de las 19 ajenas recibe contexto; las 6 restantes se derivan al área aunque la respuesta exista, porque comparten poco vocabulario con su fragmento. Escribir los documentos con las palabras que usan los usuarios mejora ese punto.
+- **Una coincidencia de vocabulario no garantiza que el fragmento responda.** Dos palabras compartidas con un fragmento que no responde la pregunta todavía pueden llegar al modelo, que podría inventar. La regla `NO_INFO` es la última barrera y un modelo pequeño no la cumple siempre.
+- **Sin contexto relevante, o con la búsqueda caída, la respuesta es el mensaje de derivación** y no se llama al modelo. Si Ollama está caído por completo, el usuario recibe ese mismo mensaje y no un aviso de servicio no disponible.
+- **Con Redis caído, cada consulta tarda decenas de segundos** y el historial se pierde sin aviso visible para el usuario.
+- **Los errores de base de datos o de ChromaDB al atender una petición devuelven HTTP 500** sin mensaje para el usuario.
 - **No hay creación automática de tablas ni migraciones.** Ver [Cargar clientes y documentos](#cargar-clientes-y-documentos).
 - **Los mensajes de derivación por departamento viven en código** (`brain-bot/app/services/escalation_messages.py`). Un cliente nuevo recibe un mensaje genérico hasta que se configure su perfil.
-- **El widget apunta a una URL fija** (`http://127.0.0.1:8000/api/chat`). Cámbiala en `widget/src/chat/crisIA-bot.ts` para otros entornos.
+- **El widget apunta a una URL fija** (`http://127.0.0.1:8000/api/chat`). Cámbiala en `widget/src/chat/crisIA-bot.ts` para otros entornos, y en cada copia que hagas del widget: solo funciona donde corre el servicio.
 - **No hay OCR.** Los PDF escaneados no se indexan.
 - **Un solo proceso.** No hay escalado horizontal, colas ni caché de respuestas.
 - **No hay integración con sistemas externos ni ejecución de acciones.** El asistente responde a partir de documentos.
@@ -283,6 +300,8 @@ CrisIA-Assistant/
 - Hacer HTTPS obligatorio y parametrizar la URL de la API.
 - Probar la integración con PostgreSQL y Redis, y la caída de Ollama o de ChromaDB.
 - Precargar los modelos al arrancar para evitar la primera consulta lenta.
+- Mejorar la cobertura de la verificación de vocabulario (hoy se derivan 6 de 41 preguntas del juego de evaluación) y medir con un juego de prueba independiente.
+- Probar con Redis activo: en las pruebas de esta versión no estaba disponible.
 
 ---
 

@@ -1,0 +1,16 @@
+secuencial 1: status=200 tiempo=6.7s
+secuencial 2: status=200 tiempo=6.1s
+secuencial 3: status=200 tiempo=3.5s
+secuencial 4: status=200 tiempo=9.0s
+secuencial 5: status=200 tiempo=7.4s
+secuencial 6: status=200 tiempo=5.6s
+concurrente 1: status=200 tiempo=15.3s
+concurrente 2: status=200 tiempo=21.1s
+concurrente 3: status=200 tiempo=12.8s
+concurrente 4: status=200 tiempo=19.6s
+RESUMEN
+  secuencial: mediana=6.4s p90=7.4s máximo=9.0s (n=6)
+  concurrente (4 a la vez): tiempo total=21.1s, por petición mediana=17.5s máximo=21.1s
+  códigos HTTP: [200]
+  respuestas no 200: 0
+limpieza: filas de prueba borradas

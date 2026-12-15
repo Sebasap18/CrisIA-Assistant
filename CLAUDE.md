@@ -27,7 +27,7 @@ ollama create <nombre> -f Modelfile_accesspark_web_page
 
 Hay que crear `.env` a partir de `.env.example` (necesita PostgreSQL; Redis solo para clientes con `history_type = REDIS`). Widget, desde `widget/`: `npm install`, `npm run dev`, `npm run build` (`tsc && vite build`).
 
-No hay pruebas unitarias ni linter. La única prueba es `evaluate_retrieval`: de solo lectura, necesita Ollama encendido, usa un juego fijo en `app/scripts/retrieval_eval_cases.py` y sale con código 1 si baja de 39/41 aciertos o deja pasar más de 2 preguntas ajenas. Si se edita una frase de `context/`, hay que actualizar el caso que la espera.
+No hay pruebas unitarias ni linter. La única prueba es `evaluate_retrieval`: de solo lectura, necesita Ollama encendido, usa un juego fijo en `app/scripts/retrieval_eval_cases.py` y sale con código 1 si baja de 33/41 aciertos o deja pasar más de 1 de las 19 preguntas ajenas (hoy: 35/41 y 0/19; las 6 preguntas del dominio que fallan comparten poco vocabulario con su fragmento y se escalan). Si se edita una frase de `context/`, hay que actualizar el caso que la espera.
 
 ## Flujo de un mensaje
 
@@ -37,8 +37,8 @@ No hay pruebas unitarias ni linter. La única prueba es `evaluate_retrieval`: de
 2. Historial de la sesión, en Redis o PostgreSQL según `client.history_type` (`memory_service.get_memory_repository`).
 3. `query_rewriter_service.py` reescribe preguntas de seguimiento ("¿y si sigue sin funcionar?"). Solo actúa con historial y si la pregunta tiene 1 o 2 palabras de contenido, y descarta la reescritura si pierde las palabras del usuario.
 4. `classifier_service.py` clasifica la intención con las categorías y el prompt de la fila `core.client`. Hoy solo decide qué mensaje de escalamiento usar: el bono por departamento del RAG está en 0.
-5. `rag_service.py` busca en todos los documentos del cliente, descarta por similitud (`RAG_MIN_SIMILARITY`) y exige vocabulario compartido con la pregunta (`lexical_overlap.py`). Sin contexto relevante devuelve vacío.
-6. `grounded_prompt.py` arma el prompt: contexto en `<contexto>` y reglas después de la pregunta. Si el contexto no responde, el modelo debe contestar `NO_INFO` y el código lo cambia por el mensaje fijo de `escalation_messages.py`.
+5. `rag_service.py` busca en todos los documentos del cliente, descarta por similitud (`RAG_MIN_SIMILARITY`) y, fragmento por fragmento, exige dos raíces de palabras en común con la pregunta (`lexical_overlap.py`; o todas las de la pregunta si tiene menos de dos). Sin contexto relevante, o con la búsqueda caída, devuelve vacío.
+6. Si el contexto está vacío, `ChatService` responde con el mensaje fijo de `escalation_messages.py` **sin llamar al LLM** (así la derivación no depende de que el modelo escriba `NO_INFO`). Si hay contexto, `grounded_prompt.py` arma el prompt: contexto en `<contexto>` y reglas después de la pregunta; si el contexto no responde, el modelo debe contestar `NO_INFO` y el código lo cambia por ese mismo mensaje.
 7. En memoria se guarda lo que escribió el usuario, no la pregunta reescrita.
 
 ## Cosas que no se ven leyendo un solo archivo

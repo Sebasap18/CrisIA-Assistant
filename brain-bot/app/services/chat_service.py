@@ -63,11 +63,14 @@ class ChatService:
       1. Cargar historial de la sesión.
       2. Reescribir la pregunta para que se entienda sola (si hay historial).
       3. Clasificar la intención del usuario.
-      4. Recuperar contexto RAG relevante (solo fragmentos sobre el umbral).
-      5. Construir el paquete de mensajes con las reglas de respuesta estricta.
-      6. Generar la respuesta con el LLM.
-      7. Reemplazar NO_INFO por el mensaje de escalamiento del departamento.
-      8. Persistir la nueva interacción en la memoria.
+      4. Recuperar contexto RAG relevante (solo fragmentos sobre el umbral y con vocabulario
+         en común con la pregunta).
+      5. Si no hay contexto (o la búsqueda falló), responder con el mensaje de escalamiento
+         del departamento y terminar, sin llamar al LLM.
+      6. Construir el paquete de mensajes con las reglas de respuesta estricta.
+      7. Generar la respuesta con el LLM.
+      8. Reemplazar NO_INFO por el mensaje de escalamiento del departamento.
+      9. Persistir la nueva interacción en la memoria.
     """
 
     def __init__(self, dependencies: ChatDependencies) -> None:
@@ -121,6 +124,8 @@ class ChatService:
         question = await self._rewriter.rewrite(request.text, history, client.model)
         department = await self._classify_intent(question, client, history)
         rag_context = self._search_context(question, request.client_id, department)
+        if not rag_context:
+            return self._escalate_without_context(request, department)
 
         user_prompt = build_user_prompt(context=rag_context, question=question)
         raw_answer = await self._generate_answer(client, history, user_prompt)
@@ -157,6 +162,20 @@ class ChatService:
         logger.info("Mensaje social para client='%s'; se responde sin consultar el LLM", request.client_id)
         self._save_interaction(request, reply)
         return ChatResponse(response=reply)
+
+    def _escalate_without_context(self, request: ChatRequest, department: str) -> ChatResponse:
+        """
+        Sin fragmentos relevantes (o con la búsqueda caída) no se llama al LLM: se responde con el
+        mensaje fijo de escalamiento. Así la derivación no depende de que el modelo escriba NO_INFO.
+        """
+        logger.info(
+            "Sin contexto para client='%s' (departamento='%s'); se escala sin consultar el LLM",
+            request.client_id,
+            department,
+        )
+        answer = find_escalation_message(request.client_id, department)
+        self._save_interaction(request, answer)
+        return ChatResponse(response=answer)
 
     def _save_interaction(self, request: ChatRequest, answer: str) -> None:
         """Guarda en la memoria lo que el usuario escribió y lo que se le respondió."""

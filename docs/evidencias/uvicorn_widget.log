@@ -1,0 +1,29 @@
+C:\Sebastian\CrisIA-Assistant\brain-bot\app\core\vectorstore.py:21: LangChainDeprecationWarning: The class `Chroma` was deprecated in LangChain 0.2.9 and will be removed in 1.0. An updated version of the class exists in the `langchain-chroma package and should be used instead. To use it run `pip install -U `langchain-chroma` and import as `from `langchain_chroma import Chroma``.
+  return Chroma(
+INFO:     Started server process [31480]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55237 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62719 - "OPTIONS /api/chat HTTP/1.1" 200 OK
+[2026-11-27 09:41:37] DEBUG    app.repositories.client_repository — Buscando cliente con client_id='accesspark_001'
+[2026-11-27 09:41:37] INFO     app.routers.chat_router — Request de chat: client='accesspark_001', session='sess_pwboi4y95n'
+[2026-11-27 09:41:38] DEBUG    app.services.memory_service — Usando memoria Redis para cliente 'accesspark_001'
+[2026-11-27 09:41:38] INFO     app.services.chat_service — Iniciando procesamiento de mensaje para client_id='accesspark_001', session_id='sess_pwboi4y95n'
+[2026-11-27 09:41:38] DEBUG    app.repositories.memory_repository — Cargando historial Redis con clave 'chat:accesspark_001:sess_pwboi4y95n'
+[2026-11-27 09:42:07] ERROR    app.repositories.memory_repository — Error cargando historial de Redis para clave 'chat:accesspark_001:sess_pwboi4y95n': Error 10061 connecting to localhost:6379. No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.
+[2026-11-27 09:42:07] DEBUG    app.services.chat_service — Historial cargado: 0 mensajes previos
+[2026-11-27 09:42:08] INFO     app.services.classifier_service — Intención detectada: 'sales'
+[2026-11-27 09:42:08] INFO     app.services.chat_service — Intención 'sales' detectada para client='accesspark_001'
+[2026-11-27 09:42:10] DEBUG    app.services.rag_service — RAG: client='accesspark_001', dept='sales', similitudes=[0.64, 0.63, 0.629, 0.624, 0.623, 0.619, 0.617, 0.613, 0.612, 0.611, 0.609, 0.606, 0.604, 0.604, 0.604], umbral=0.55
+[2026-11-27 09:42:10] DEBUG    app.services.rag_service — RAG: 5 fragmentos relevantes
+[2026-11-27 09:42:10] DEBUG    app.services.chat_service — Contexto RAG recuperado (1418 chars)
+[2026-11-27 09:42:10] DEBUG    app.services.chat_service — Paquete de mensajes construido con 2 elementos totales
+[2026-11-27 09:42:10] DEBUG    app.services.llm_service — Enviando 2 mensajes al modelo 'accessprk_v7'
+[2026-11-27 09:42:12] DEBUG    app.services.llm_service — Respuesta recibida de Ollama (102 chars)
+[2026-11-27 09:42:12] INFO     app.services.chat_service — Respuesta lista para client='accesspark_001' (102 chars)
+[2026-11-27 09:42:12] DEBUG    app.repositories.memory_repository — Cargando historial Redis con clave 'chat:accesspark_001:sess_pwboi4y95n'
+[2026-11-27 09:42:34] ERROR    app.repositories.memory_repository — Error cargando historial de Redis para clave 'chat:accesspark_001:sess_pwboi4y95n': Error 10061 connecting to localhost:6379. No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.
+[2026-11-27 09:42:34] DEBUG    app.repositories.memory_repository — Guardando historial Redis con clave 'chat:accesspark_001:sess_pwboi4y95n' (2 mensajes)
+[2026-11-27 09:42:57] ERROR    app.repositories.memory_repository — Error persistiendo historial en Redis para clave 'chat:accesspark_001:sess_pwboi4y95n': Error 10061 connecting to localhost:6379. No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.
+INFO:     127.0.0.1:62719 - "POST /api/chat HTTP/1.1" 200 OK

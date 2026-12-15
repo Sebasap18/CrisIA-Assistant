@@ -37,32 +37,18 @@ INSTRUCCIONES OBLIGATORIAS:
 5. Si <contexto> no contiene la respuesta, responde exactamente: NO_INFO
 6. Responde directamente, sin decir "según el contexto" y sin mencionar la etiqueta <contexto>."""
 
-# Sin contexto relevante solo se permite responder saludos, agradecimientos y despedidas.
-# No se menciona la falta de información al inicio: con esa frase el modelo de 3B
-# respondía "no tengo información" incluso a un "hola".
-_NO_CONTEXT_PROMPT_TEMPLATE = """MENSAJE DEL USUARIO:
-{question}
-
-INSTRUCCIONES OBLIGATORIAS:
-1. Si el mensaje es un saludo (por ejemplo "hola" o "buenos días"), saluda con cortesía y pregunta en qué puedes ayudar, en una sola oración.
-2. Si el mensaje es un agradecimiento o una despedida, responde con cortesía en una sola oración.
-3. En cualquier otro caso responde exactamente: NO_INFO"""
-
-
 def build_user_prompt(context: str, question: str) -> str:
     """
     Arma el mensaje de usuario para el LLM.
 
     Args:
-        context:  Fragmentos numerados devueltos por el RAG ("" si no hubo relevantes).
+        context:  Fragmentos numerados devueltos por el RAG. Nunca vacío: sin contexto
+                  relevante ChatService escala sin llamar al LLM.
         question: Mensaje original del usuario.
 
     Returns:
-        Mensaje con el contexto delimitado y las reglas de respuesta, o la
-        variante sin contexto que solo permite saludos y NO_INFO.
+        Mensaje con el contexto delimitado y las reglas de respuesta.
     """
-    if not context:
-        return _NO_CONTEXT_PROMPT_TEMPLATE.format(question=question)
     return _GROUNDED_PROMPT_TEMPLATE.format(context=context, question=question)
 
 

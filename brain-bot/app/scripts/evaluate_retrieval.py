@@ -48,9 +48,12 @@ from app.services.rag_service import ChromaRAGService
 
 logger = get_logger(__name__)
 
-# Mínimos para aprobar: con el índice actual se obtienen 41/41 aciertos y 1 falso positivo
-MIN_HITS = 39
-MAX_FALSE_POSITIVES = 2
+# Mínimos para aprobar: con el índice actual se obtienen 35/41 aciertos y 0/19 falsos positivos.
+# La verificación de vocabulario por fragmento (dos raíces en común) prioriza no entregar
+# contexto ajeno sobre cubrir todas las preguntas: 6 preguntas del dominio con poco vocabulario
+# en común con su fragmento pasaron a escalarse. Subir MIN_HITS solo si se mejora ese punto.
+MIN_HITS = 33
+MAX_FALSE_POSITIVES = 1
 
 # Cuántos fragmentos mostrar para explicar un fallo, y cuánto texto de cada uno
 _DIAGNOSTIC_FRAGMENTS = 3

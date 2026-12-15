@@ -1,0 +1,51 @@
+Integración del widget CrisIA en el front de Gastón Web (Gaston-Web/vue-app, Vue 2.6)
+Registro de verificación hecho el 27 de noviembre de 2026. Solo lectura sobre el repositorio de Gastón
+(no se modificó ningún archivo ni la configuración de git); la compilación se hizo sobre una copia en una carpeta temporal.
+
+1. DÓNDE ESTÁ
+   Rama: chat/crisIA-INTEGRATION (local y en origin). Último commit: be637e62e7, 2026-05-21.
+   Commits que tocan la carpeta del chat (autor: Sebastian Alvarez Peralta):
+     2026-05-12  2b8c2a9af8, c9dd889acc, 8d0a5059c2  "Se realizan modificacion en ingesta de archivos chat web"
+     2026-05-14  0078549460                           "Se realizan modificacion en ingesta de archivos chat web"
+     2026-05-21  be637e62e7                           "se agrega logica de recarga"
+   Diferencia frente a main (sin package-lock.json): 7 archivos, 1 001 líneas agregadas:
+     package.json            + lit ^2.8.0 y raw-loader ^4.0.2
+     vue.config.js           + transpileDependencies de Lit y regla de file-loader para .ico
+     src/App.vue             + importación comentada y un bloque <template> vacío (residuos)
+     src/layout/full/MainContainer.vue  + <accesspark-bot client-id="accesspark_002" theme-color="#08254E"
+                                          font-family="Poppins, sans-serif"> y la importación de crisIA-bot.js
+     src/components/Shared/chat/crisIA-bot.js, crisIA-bot.ts, styles/stylesChat.css  (archivos nuevos)
+
+2. QUÉ HACE LA INTEGRACIÓN
+   - El archivo que la aplicación importa es crisIA-bot.js (el .ts no se compila en este proyecto: no hay ts-loader).
+   - Llama a http://127.0.0.1:8001/api/chat. El crisIA-bot.ts y el widget original usan el puerto 8000.
+   - Envía solo client_id, session_id (sessionStorage) y text. No envía usuario, empresa, token ni pantalla.
+   - Las tres opciones del menú están adaptadas a Gastón: Configuración Técnica, Reportes y Estadísticas, Operación de Caja.
+
+3. ESTADO EN LAS DEMÁS RAMAS
+   origin/main:         la carpeta src/components/Shared/chat no existe (0 archivos).
+   development:         el commit 7f9fafab97 (2026-04-13, "se agrega logica pago desde Payu para locker") había agregado
+                        la carpeta; no estaba montada en MainContainer.vue. El commit 5e915f8da0 (2026-07-29,
+                        "se cambiOS  chabot producion") la retiró (852 líneas). bug/12918-chat-bot-prod tiene el mismo retiro.
+   origin/feature/sync-api: contiene una versión del widget (llama al puerto 8000) que no está montada en MainContainer.vue;
+                        su commit 4a8f85ccce (2026-05-25) toca los tres archivos del chat sin cambiar líneas.
+
+4. COMPILACIÓN (vue-cli-service build, Node 20.19.5 con --openssl-legacy-provider; .nvmrc pide 16.14.0)
+   a) Rama tal como está en el repositorio:  FALLA en 39 s.
+        This relative module was not found: * ./static/logo.ico in ./src/components/Shared/chat/crisIA-bot.js
+      Causa: el .gitignore del front tiene la regla "/**/static/", que ignora la carpeta static/ y, con ella, el logo.
+      El logo no está versionado, así que una copia limpia de la rama no compila.
+   b) Copia con el logo del widget original en src/components/Shared/chat/static/logo.ico:  COMPILA en 44 s.
+        "DONE  Build complete". El paquete contiene el elemento accesspark-bot, customElements.define y la
+        dirección http://127.0.0.1:8001/api/chat (en el fragmento de MainContainer).
+
+5. EN EJECUCIÓN (actualizado el 2026-11-27)
+   - El equipo aportó cuatro capturas del widget funcionando dentro de Gastón Web, con sesión iniciada
+     (docs/evidencias/capturas). No muestran la dirección del sitio. En la captura 2 se tapó un dato sensible.
+   - Las mismas consultas se repitieron contra la API: docs/evidencias/pruebas_integracion_gaston.py
+     (resultados en resultados_integracion_gaston.txt).
+
+6. NO PROBADO
+   - Si la rama está desplegada en algún entorno.
+   - Arrastrar y minimizar el widget dentro de Gastón (el botón de minimizar se ve en las capturas).
+   - La opción «Operación de Caja» dentro de Gastón (sin captura; la API responde con el manual).

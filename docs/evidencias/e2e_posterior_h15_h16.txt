@@ -1,0 +1,31 @@
+# Prueba extremo a extremo (15 mensajes) posterior a la corrección de H-15 y H-16. Memoria en RAM; Ollama y ChromaDB reales.
+### [accesspark_001] USUARIO: hola  (0.0s)
+CRISIA: ¡Hola! ¿En qué puedo ayudarte?
+### [accesspark_001] USUARIO: ¿Qué hago si el cajero no lee el código QR?  (4.2s)
+CRISIA: No tengo el detalle para esa consulta. Por favor, escribe a directortecnico@accesspark.co.
+### [accesspark_001] USUARIO: ¿y si sigue sin funcionar?  (3.4s)
+CRISIA: No tengo el detalle para esa consulta. Por favor, escribe a directortecnico@accesspark.co.
+### [accesspark_001] USUARIO: gracias  (0.0s)
+CRISIA: ¡Con gusto! ¿Hay algo más en lo que pueda ayudarte?
+### [accesspark_001] USUARIO: Se atascó un billete en el cajero  (5.0s)
+CRISIA: Para solucionar Atascos de Billetes (Bill to Bill 300) en cajeros AccessPark, liberar la pestaña metálica inferior para retirar el validador. Abrir las guías del cabezal para retirar el billete. Si persiste, retirar el chasis usando las palancas azules y revisar el "Path Switch" (enrutador).
+### [accesspark_001] USUARIO: ¿y qué hago si persiste?  (7.0s)
+CRISIA: Retirar el chasis usando las palancas azules y revisar el "Path Switch" (enrutador).
+### [accesspark_001] USUARIO: ¿Cuál es la capital de Francia?  (1.9s)
+CRISIA: No tengo esa información. Puedes escribir a comercial@accesspark.co (ventas), directortecnico@accesspark.co (soporte técnico) o talentohumano@accesspark.co (empleo).
+### [accesspark_001] USUARIO: ¿Tienen vacantes de trabajo?  (1.0s)
+CRISIA: No tengo esa información en este momento. Para ayudarte mejor, escribe a comercial@accesspark.co.
+### [accesspark_001] USUARIO: ¿qué perfiles buscan?  (4.5s)
+CRISIA: Desarrolladores de software, técnicos electrónicos en campo, ingenieros de redes y asesores comerciales especializados en tecnología.
+### [accesspark_001] USUARIO: ¿Cuánto cuesta un cajero 2030QR?  (2.1s)
+CRISIA: No tengo el detalle para esa consulta. Por favor, escribe a directortecnico@accesspark.co.
+### [accesspark_002] USUARIO: ¿Cómo abro turno en la caja web?  (3.7s)
+CRISIA: Para abrir turno en la caja web, el cajero debe ingresar su correo/identificación y contraseña, luego seleccionar el módulo de pago y escribir "0" en el campo "Dinero base caja" y hacer clic en "Enviar".
+### [accesspark_002] USUARIO: ¿y cómo lo cierro?  (7.9s)
+CRISIA: Para cerrar turno en la caja web, el cajero debe ingresar a "Cierre de caja", digitar el total del dinero en efectivo de la gaveta y el sistema imprime el tiquete de "Cierre ciego" mostrando los faltantes o sobrantes ("Diferencia").
+### [accesspark_002] USUARIO: ¿Cuál es la IP del servidor Gastoncito?  (5.2s)
+CRISIA: No tengo el detalle para esta consulta. Por favor, escribe a soportetecnico@accesspark.co.
+### [accesspark_002] USUARIO: ¿Cómo aplico un descuento a un vehículo?  (3.3s)
+CRISIA: Aplica un descuento a un vehículo seleccionando el botón "Agregar descuentos", eligiendo el convenio autorizado y presionando "Aplicar Descuento".
+### [accesspark_002] USUARIO: ¿Cómo genero el reporte de cierre de caja?  (2.3s)
+CRISIA: No tengo el detalle para esta consulta. Por favor, escribe a soportetecnico@accesspark.co.

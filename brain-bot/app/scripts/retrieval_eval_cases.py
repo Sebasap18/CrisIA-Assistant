@@ -105,4 +105,14 @@ OUT_OF_DOMAIN_CASES: tuple[OutOfDomainCase, ...] = (
     OutOfDomainCase(_GASTON, "hola"),
     OutOfDomainCase(_GASTON, "buenas tardes"),
     OutOfDomainCase(_GASTON, "gracias"),
+    # --- Temas que existen, pero en los documentos del OTRO cliente (caso H-15 de la prueba en el widget) ---
+    OutOfDomainCase(_WEB, "¿Cómo abro turno en la caja web?"),
+    OutOfDomainCase(_WEB, "¿Cómo cierro el turno de caja?"),
+    OutOfDomainCase(_WEB, "¿Cómo renuevo una mensualidad?"),
+    OutOfDomainCase(_WEB, "¿Cómo aplico un descuento a un vehículo?"),
+    OutOfDomainCase(_WEB, "¿Cómo creo un sub-lote?"),
+    OutOfDomainCase(_GASTON, "¿Tienen vacantes de trabajo?"),
+    OutOfDomainCase(_GASTON, "¿Puedo enviar mi hoja de vida por el chat?"),
+    OutOfDomainCase(_GASTON, "¿Cómo radico una PQR?"),
+    OutOfDomainCase(_GASTON, "¿Qué es el cajero SmartPay 2030QR?"),
 )

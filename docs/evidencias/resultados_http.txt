@@ -1,0 +1,15 @@
+PASS  GET /health responde 200  status=200
+PASS  cliente inexistente responde 403  status=403
+PASS  cliente inactivo responde 403  status=403
+PASS  texto vacío responde 422  status=422
+PASS  campo text ausente responde 422  status=422
+PASS  saludo responde 200 con texto fijo  status=200 tiempo=0.46s
+PASS  saludo guarda 2 filas en chat_history  filas=2
+PASS  pregunta con RAG responde 200  status=200 tiempo=7.0s
+PASS  la respuesta usa el manual  respuesta='Para abrir turno en la caja web, el cajero debe ingresar su correo/identificación y contraseña, lueg'
+PASS  la pregunta guardada es la original  textos=['hola', '¿Cómo abro turno en la caja web?']
+PASS  tras dos intercambios hay 4 filas  filas=4
+PASS  cliente con historial en Redis responde 200 aunque Redis esté caído  status=200 tiempo=40.36s (Redis no está activo: el error queda en el log)
+PASS  H-15: tema que el cliente no documenta se deriva al correo y no se inventa  status=200 tiempo=67.4s respuesta='No tengo esa información en este momento. Para ayudarte mejor, escribe a comercial@accessp'
+limpieza: filas y clientes de prueba borrados
+RESUMEN: 13 de 13 pruebas pasaron
